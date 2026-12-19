@@ -84,15 +84,16 @@ done
 COOKIES="$(mktemp)"
 BASE="http://127.0.0.1:${PANEL_PORT}/${PANEL_PATH}"
 csrf() {
-  curl -s -b "$COOKIES" -c "$COOKIES" "$BASE/" \
+  curl -s -b "$COOKIES" -c "$COOKIES" "$BASE/$1" \
     | grep -oE 'name="csrf-token" content="[^"]+"' | cut -d'"' -f4
 }
-TOKEN="$(csrf)"
+TOKEN="$(csrf "")"
 echo "[boot] csrf token length: ${#TOKEN}"
 LOGIN="$(curl -s -b "$COOKIES" -c "$COOKIES" -H "X-CSRF-Token: $TOKEN" -X POST "$BASE/login" \
   -d "username=${PANEL_USER}&password=${PANEL_PASS}")"
 echo "[boot] login: $LOGIN"
-TOKEN="$(csrf)"
+TOKEN2="$(csrf "panel/")"
+[ -n "$TOKEN2" ] && TOKEN="$TOKEN2"
 echo "[boot] csrf token2 length: ${#TOKEN}"
 
 EXISTS="$(curl -s -b "$COOKIES" -H "X-CSRF-Token: $TOKEN" "$BASE/panel/api/inbounds/list" \
