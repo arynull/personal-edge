@@ -121,7 +121,9 @@ curl -s -b "$COOKIES" -c "$COOKIES" -H "X-CSRF-Token: $TOKEN" -X POST "$BASE/log
 TOKEN2="$(csrf "panel/")"
 [ -n "$TOKEN2" ] && TOKEN="$TOKEN2"
 
-SETTINGS="{\"clients\":[{\"id\":\"${CLIENT_UUID}\",\"flow\":\"\",\"email\":\"me\",\"limitIp\":0,\"totalGB\":0,\"expiryTime\":0,\"enable\":true,\"tgId\":\"\",\"subId\":\"\"}],\"decryption\":\"none\",\"fallbacks\":[]}"
+settings_for() {
+  echo "{\"clients\":[{\"id\":\"${CLIENT_UUID}\",\"flow\":\"\",\"email\":\"$1\",\"limitIp\":0,\"totalGB\":0,\"expiryTime\":0,\"enable\":true,\"tgId\":\"\",\"subId\":\"\"}],\"decryption\":\"none\",\"fallbacks\":[]}"
+}
 SNIFFING='{"enabled":true,"destOverride":["http","tls","quic"],"metadataOnly":false,"routeOnly":false}'
 SOCKOPT='"sockopt":{"tcpFastOpen":true,"tcpKeepAliveInterval":30,"tcpCongestion":"bbr"}'
 
@@ -143,7 +145,7 @@ add_inbound() {
     --data-urlencode "listen=127.0.0.1" \
     --data-urlencode "port=$1" \
     --data-urlencode "protocol=vless" \
-    --data-urlencode "settings=${SETTINGS}" \
+    --data-urlencode "settings=$(settings_for "$2")" \
     --data-urlencode "streamSettings=$3" \
     --data-urlencode "sniffing=${SNIFFING}")"
   echo "[boot] inbound $2 add: $(echo "$RESULT" | head -c 120)"
