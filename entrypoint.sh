@@ -5,10 +5,8 @@ set -u
 PORT="${PORT:-8080}"
 PANEL_PORT=2053
 INBOUND_PORT=10000
-XUI_BIN="$(command -v x-ui || find /app /usr/local /opt -maxdepth 4 -name x-ui -type f 2>/dev/null | head -1)"
+XUI_BIN=/app/x-ui
 echo "[boot] x-ui binary: ${XUI_BIN:-NOT FOUND}"
-find /app /usr/local /opt /usr/bin -maxdepth 4 \( -name "*x-ui*" -o -name "xray*" \) 2>/dev/null | head -30
-ls -la /app 2>/dev/null | head -20
 
 gen() { openssl rand -hex "$1"; }
 
@@ -70,7 +68,8 @@ mkdir -p /etc/x-ui
   -password "$PANEL_PASS" -webBasePath "/${PANEL_PATH}/" >/dev/null 2>&1 || true
 
 # --- start panel (it starts Xray itself once the inbound exists) ---
-"$XUI_BIN" run &
+cd /app && "$XUI_BIN" run &
+cd /
 XUI_PID=$!
 
 # wait for the panel API
