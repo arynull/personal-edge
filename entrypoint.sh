@@ -83,10 +83,16 @@ done
 # --- seed the VLESS/WS inbound if it is not there yet ---
 COOKIES="$(mktemp)"
 BASE="http://127.0.0.1:${PANEL_PORT}/${PANEL_PATH}"
-curl -s -c "$COOKIES" -X POST "$BASE/login" \
+csrf() {
+  curl -s -b "$COOKIES" -c "$COOKIES" "$BASE/" \
+    | grep -oE 'name="csrf-token" content="[^"]+"' | cut -d'"' -f4
+}
+TOKEN="$(csrf)"
+curl -s -b "$COOKIES" -c "$COOKIES" -H "X-CSRF-Token: $TOKEN" -X POST "$BASE/login" \
   -d "username=${PANEL_USER}&password=${PANEL_PASS}" >/dev/null
+TOKEN="$(csrf)"
 
-EXISTS="$(curl -s -b "$COOKIES" "$BASE/panel/api/inbounds/list" \
+EXISTS="$(curl -s -b "$COOKIES" -H "X-CSRF-Token: $TOKEN" "$BASE/panel/api/inbounds/list" \
   | jq -r --arg p "$INBOUND_PORT" \
       '[.obj[]? | select(.port == ($p | tonumber))] | length' 2>/dev/null)"
 
@@ -94,7 +100,7 @@ if [ "$EXISTS" != "1" ]; then
   SETTINGS="{\"clients\":[{\"id\":\"${CLIENT_UUID}\",\"flow\":\"\",\"email\":\"me\",\"limitIp\":0,\"totalGB\":0,\"expiryTime\":0,\"enable\":true,\"tgId\":\"\",\"subId\":\"\"}],\"decryption\":\"none\",\"fallbacks\":[]}"
   STREAM="{\"network\":\"ws\",\"security\":\"none\",\"wsSettings\":{\"acceptProxyProtocol\":false,\"path\":\"/${WS_PATH}\",\"headers\":{}}}"
   SNIFFING='{"enabled":true,"destOverride":["http","tls","quic"],"metadataOnly":false,"routeOnly":false}'
-  RESULT="$(curl -s -b "$COOKIES" -X POST "$BASE/panel/api/inbounds/add" \
+  RESULT="$(curl -s -b "$COOKIES" -H "X-CSRF-Token: $TOKEN" -X POST "$BASE/panel/api/inbounds/add" \
     --data-urlencode "up=0" \
     --data-urlencode "down=0" \
     --data-urlencode "total=0" \
