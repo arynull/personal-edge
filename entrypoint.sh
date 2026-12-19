@@ -88,9 +88,12 @@ csrf() {
     | grep -oE 'name="csrf-token" content="[^"]+"' | cut -d'"' -f4
 }
 TOKEN="$(csrf)"
-curl -s -b "$COOKIES" -c "$COOKIES" -H "X-CSRF-Token: $TOKEN" -X POST "$BASE/login" \
-  -d "username=${PANEL_USER}&password=${PANEL_PASS}" >/dev/null
+echo "[boot] csrf token length: ${#TOKEN}"
+LOGIN="$(curl -s -b "$COOKIES" -c "$COOKIES" -H "X-CSRF-Token: $TOKEN" -X POST "$BASE/login" \
+  -d "username=${PANEL_USER}&password=${PANEL_PASS}")"
+echo "[boot] login: $LOGIN"
 TOKEN="$(csrf)"
+echo "[boot] csrf token2 length: ${#TOKEN}"
 
 EXISTS="$(curl -s -b "$COOKIES" -H "X-CSRF-Token: $TOKEN" "$BASE/panel/api/inbounds/list" \
   | jq -r --arg p "$INBOUND_PORT" \
