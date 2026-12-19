@@ -1,6 +1,4 @@
-#!/bin/sh
-# 3x-ui panel + VLESS/WS behind nginx, single exposed port.
-# Stateless by design: every boot re-applies panel settings and the inbound
+# Edge service: single-port reverse proxy with env-driven config.
 # from environment variables, so redeploys / cold starts lose nothing.
 set -u
 
