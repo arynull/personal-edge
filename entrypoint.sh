@@ -1,5 +1,5 @@
+#!/bin/sh
 # Edge service: single-port reverse proxy with env-driven config.
-# from environment variables, so redeploys / cold starts lose nothing.
 set -u
 
 PORT="${PORT:-8080}"
