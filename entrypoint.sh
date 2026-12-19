@@ -5,7 +5,8 @@ set -u
 PORT="${PORT:-8080}"
 PANEL_PORT=2053
 INBOUND_PORT=10000
-XUI_BIN=/usr/local/x-ui/x-ui
+XUI_BIN="$(command -v x-ui || find /app /usr/local /opt -maxdepth 4 -name x-ui -type f 2>/dev/null | head -1)"
+echo "[boot] x-ui binary: ${XUI_BIN:-NOT FOUND}"
 
 gen() { openssl rand -hex "$1"; }
 
